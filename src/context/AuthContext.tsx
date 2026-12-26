@@ -58,8 +58,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const profile = await api.auth.getProfile();
       setUser(profile);
       localStorage.setItem(USER_KEY, JSON.stringify(profile));
-    } catch {
-      logout();
+      const uid = profile?.id || (profile as any)?._id || '';
+      const role = profile?.role || 'customer';
+      if (uid) wsService.connect(uid, role);
+    } catch (err: any) {
+      const msg = (err?.message || '').toLowerCase();
+      if (msg.includes('401') || msg.includes('unauthorized') || msg.includes('expired') || msg.includes('invalid token')) {
+        logout();
+      }
     } finally {
       setIsLoading(false);
     }

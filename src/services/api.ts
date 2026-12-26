@@ -1,6 +1,6 @@
 import type { MenuItem, Restaurant, CustomerOrderSummary, DeliveryAddress, Notification } from '../types';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+export const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 export const TOKEN_KEY = 'quickbite_user_token';
 export const REFRESH_TOKEN_KEY = 'quickbite_refresh_token';
 
@@ -294,12 +294,32 @@ export const api = {
   menu: {
     getAll: async (params?: { category?: string; search?: string; isVeg?: boolean }): Promise<MenuItem[]> => {
       try {
+        if (params?.search) {
+          const sp = new URLSearchParams();
+          sp.set('q', params.search);
+          if (params.category) sp.set('category', params.category);
+          if (params.isVeg !== undefined) sp.set('isVeg', String(params.isVeg));
+          const data = await request<any>(`/menu-items/search?${sp.toString()}`);
+          const items = Array.isArray(data) ? data : (data?.items || []);
+          if (items.length > 0) return items;
+          return FALLBACK_MENU_ITEMS;
+        }
         const query = params ? `?${new URLSearchParams(params as any).toString()}` : '';
-        const data = await request<MenuItem[]>(`/menu-items${query}`);
-        if (Array.isArray(data) && data.length > 0) return data;
+        const data = await request<any>(`/menu-items${query}`);
+        const items = Array.isArray(data) ? data : (data?.items || []);
+        if (items.length > 0) return items;
         return FALLBACK_MENU_ITEMS;
       } catch {
         return FALLBACK_MENU_ITEMS;
+      }
+    },
+
+    getByRestaurant: async (restaurantId: string): Promise<MenuItem[]> => {
+      try {
+        const data = await request<MenuItem[]>(`/menu-items/restaurant/${restaurantId}`);
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
       }
     },
 
@@ -385,65 +405,18 @@ export const api = {
     },
 
     create: async (payload: any): Promise<CustomerOrderSummary> => {
-      try {
-        const res = await request<any>('/orders', {
-          method: 'POST',
-          body: JSON.stringify(payload),
-        });
-        const order = res?.order || res;
-        // Keep order in client-side storage cache
-        try {
-          const orders = JSON.parse(localStorage.getItem('quickbite_local_orders') || '[]');
-          orders.unshift(order);
-          localStorage.setItem('quickbite_local_orders', JSON.stringify(orders));
-        } catch {
-          /* noop */
-        }
-        return order;
-      } catch (err: any) {
-        // Handle gracefully if backend is offline
-        const orderId = 'QB-' + Math.floor(100000 + Math.random() * 900000);
-        const pin = Math.floor(1000 + Math.random() * 9000).toString();
-        const fallbackOrder: CustomerOrderSummary = {
-          ...payload,
-          id: orderId,
-          _id: orderId,
-          orderNumber: orderId,
-          status: 'Placed',
-          deliveryPin: pin,
-          createdAt: new Date().toISOString(),
-          paymentStatus: (payload.paymentMethod || '').toLowerCase() === 'cod' ? 'Pending' : 'Paid',
-        };
-        try {
-          const orders = JSON.parse(localStorage.getItem('quickbite_local_orders') || '[]');
-          orders.unshift(fallbackOrder);
-          localStorage.setItem('quickbite_local_orders', JSON.stringify(orders));
-        } catch {
-          /* noop */
-        }
-        return fallbackOrder;
-      }
+      const res = await request<any>('/orders', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      return res?.order || res;
     },
 
-    cancel: async (id: string, reason?: string): Promise<{ success: boolean }> => {
-      try {
-        await request<any>(`/orders/${id}/cancel`, {
-          method: 'PUT',
-          body: JSON.stringify({ reason }),
-        });
-      } catch {
-        /* noop */
-      }
-      try {
-        const orders = JSON.parse(localStorage.getItem('quickbite_local_orders') || '[]');
-        const updated = orders.map((o: any) =>
-          o.id === id || o._id === id || o.orderNumber === id ? { ...o, status: 'Cancelled' } : o
-        );
-        localStorage.setItem('quickbite_local_orders', JSON.stringify(updated));
-      } catch {
-        /* noop */
-      }
-      return { success: true };
+    cancel: async (id: string, reason?: string): Promise<any> => {
+      return request<any>(`/orders/${id}/cancel`, {
+        method: 'PUT',
+        body: JSON.stringify({ reason }),
+      });
     },
 
     confirmCod: (id: string) =>
@@ -543,7 +516,11 @@ export const api = {
     submit: (payload: { orderId: string; rating: number; review?: string }) =>
       request<any>('/reviews', {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          order: payload.orderId,
+          rating: payload.rating,
+          feedback: payload.review,
+        }),
       }),
   },
 };

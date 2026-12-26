@@ -49,18 +49,19 @@ export default function LocationModal() {
   };
 
   const handleSelectSaved = (addr: any) => {
+    const line = addr.addressLine1 || addr.street || '';
     const loc: LocationData = {
-      address: addr.formattedAddress || `${addr.street}, ${addr.city}, ${addr.state}`,
-      area: addr.street || addr.city,
+      address: addr.formattedAddress || [line, addr.city, addr.state].filter(Boolean).join(', '),
+      area: line || addr.city,
       city: addr.city,
       state: addr.state,
       postalCode: addr.zipCode,
-      lat: addr.location?.coordinates?.[1],
-      lng: addr.location?.coordinates?.[0],
+      lat: addr.latitude ?? addr.location?.coordinates?.[1],
+      lng: addr.longitude ?? addr.location?.coordinates?.[0],
     };
     setLocation(loc);
     setIsLocationModalOpen(false);
-    showToast(`Delivery location set to ${addr.label || addr.street}`, 'success');
+    showToast(`Delivery location set to ${addr.label || line || addr.city}`, 'success');
   };
 
   const handleGPSDetect = async () => {

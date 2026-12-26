@@ -20,19 +20,17 @@ export default function RestaurantPage() {
   useEffect(() => {
     const loadRestaurant = async () => {
       try {
-        const all = await api.restaurants.getAll();
-        const matched = Array.isArray(all) ? all.find((r: any) => (r.id || r._id) === id || r.name === restaurant.name) : null;
-        if (matched) {
-          setRestaurant(matched);
-          if (matched.menu && matched.menu.length > 0) {
-            setMenuItems(matched.menu);
-            return;
+        if (id) {
+          const matched = await api.restaurants.getById(id);
+          if (matched) {
+            setRestaurant(matched);
+            if (matched.menu && matched.menu.length > 0) {
+              setMenuItems(matched.menu);
+              return;
+            }
           }
-        }
-        // If restaurant menu is empty, fallback to menu items
-        const allMenu = await api.menu.getAll();
-        if (Array.isArray(allMenu) && allMenu.length > 0) {
-          setMenuItems(allMenu);
+          const restMenu = await api.menu.getByRestaurant(id);
+          setMenuItems(restMenu);
         }
       } catch {
         // keep existing state

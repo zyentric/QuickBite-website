@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
 import logoImg from '../../assets/logo.png';
+import { Link } from 'react-router-dom';
 import './Footer.css';
 
 export default function Footer() {
@@ -36,11 +36,11 @@ export default function Footer() {
           <div className="footer-col">
             <h4 className="footer-col-title">Support</h4>
             <ul className="footer-links">
-              <li><a href="#">Help Center</a></li>
-              <li><a href="#">Track Order</a></li>
-              <li><a href="#">Refund Policy</a></li>
-              <li><a href="#">Privacy Policy</a></li>
-              <li><a href="#">Terms of Use</a></li>
+              <li><Link to="/help">Help Center</Link></li>
+              <li><Link to="/orders">Track Order</Link></li>
+              <li><Link to="/help">Refund Policy</Link></li>
+              <li><Link to="/help">Privacy Policy</Link></li>
+              <li><Link to="/help">Terms of Use</Link></li>
             </ul>
           </div>
 
@@ -74,9 +74,9 @@ export default function Footer() {
             &copy; {new Date().getFullYear()} QuickBite. All rights reserved. Crafted with passion for authentic taste &amp; great memories.
           </p>
           <div className="footer-bottom-links">
-            <a href="#">Privacy</a>
-            <a href="#">Terms</a>
-            <a href="#">Cookies</a>
+            <Link to="/help">Privacy</Link>
+            <Link to="/help">Terms</Link>
+            <Link to="/help">Cookies</Link>
           </div>
         </div>
       </div>
