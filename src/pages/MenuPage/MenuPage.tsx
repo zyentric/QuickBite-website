@@ -24,6 +24,7 @@ export default function MenuPage() {
   const [searchParams] = useSearchParams();
   const initSearch = searchParams.get('search') || '';
   const initCat = searchParams.get('category') || 'All';
+  const initSort = searchParams.get('sort') || 'default';
 
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
@@ -31,8 +32,15 @@ export default function MenuPage() {
   const [search, setSearch] = useState(initSearch);
   const [category, setCategory] = useState(initCat);
   const [dietary, setDietary] = useState<'all' | 'veg' | 'non-veg'>('all');
-  const [sort, setSort] = useState('default');
+  const [sort, setSort] = useState(initSort);
   const [view, setView] = useState<'food' | 'restaurant'>('food');
+
+  useEffect(() => {
+    setSearch(searchParams.get('search') || '');
+    setCategory(searchParams.get('category') || 'All');
+    const spSort = searchParams.get('sort');
+    if (spSort) setSort(spSort);
+  }, [searchParams]);
 
   useEffect(() => {
     (async () => {
@@ -178,7 +186,7 @@ export default function MenuPage() {
               <div className="menu-empty-icon">🔍</div>
               <h3>No dishes found</h3>
               <p>Try a different search term or category</p>
-              <button className="btn btn-primary" onClick={() => { setSearch(''); setCategory('All'); }}>Clear Filters</button>
+              <button className="btn btn-primary" onClick={() => { setSearch(''); setCategory('All'); setDietary('all'); setSort('default'); }}>Clear Filters</button>
             </div>
           )
         ) : (

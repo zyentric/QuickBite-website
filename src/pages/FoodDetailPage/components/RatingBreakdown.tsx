@@ -35,7 +35,7 @@ export const RatingBreakdown: React.FC<RatingBreakdownProps> = ({
 
     if (restaurantId) {
       setLoading(true);
-      fetch(`${import.meta.env.VITE_API_BASE_URL || 'https://quickbite-backend-sknz.onrender.com/api'}/reviews/restaurant/${restaurantId}`)
+      fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api'}/reviews/restaurant/${restaurantId}`)
         .then((res) => res.json())
         .then((data) => {
           if (data && Array.isArray(data.reviews)) {

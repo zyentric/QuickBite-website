@@ -57,9 +57,8 @@ export default function FoodDetailPage() {
     } else if (id) {
       setLoading(true);
       api.menu
-        .getAll()
-        .then((all) => {
-          const found = all.find((m: MenuItem) => getItemKey(m) === id || m.id === id || (m as any)._id === id);
+        .getById(id)
+        .then((found) => {
           if (found) {
             setItem(found);
           }
@@ -152,8 +151,13 @@ export default function FoodDetailPage() {
   const effectiveUnitPrice = basePrice + addOnsTotal;
 
   const handleAdd = () => {
+    const addonIds = Object.keys(selectedAddOns).filter(k => selectedAddOns[k]).sort();
+    const baseId = item.id || item._id || '';
+    const uniqueCartId = addonIds.length > 0 ? `${baseId}__${addonIds.join('_')}` : baseId;
     addToCart({
       ...item,
+      id: uniqueCartId,
+      _id: item._id || baseId,
       price: effectiveUnitPrice,
     });
     showToast(`${item.name} added to cart!`, 'success');

@@ -342,10 +342,9 @@ export default function CheckoutPage() {
           const rzpInstance = new (window as any).Razorpay(options);
           rzpInstance.open();
         } else {
-          // Fallback if Razorpay script is blocked
-          clearCart();
-          showToast('Order confirmed! 🎉', 'success');
-          navigate(`/orders/${dbOrderId}`, { state: { order: res, showSuccessModal: true }, replace: true });
+          isOrderSubmitting.current = false;
+          setLoading(false);
+          showToast('Payment gateway could not load. Please disable ad-blockers or use Cash on Delivery.', 'error');
         }
       } catch (onlineErr: any) {
         isOrderSubmitting.current = false;
@@ -821,7 +820,7 @@ export default function CheckoutPage() {
               {/* Savings indicator */}
               {(isFreeDeliveryEligible || discountAmount > 0) && (
                 <div className="checkout-savings-pill">
-                  🎉 You saved ₹{(discountAmount + (isFreeDeliveryEligible ? 25 : 0)).toFixed(0)} on this order!
+                  🎉 You saved ₹{((appliedCoupon?.type === 'free_delivery' ? 25 : discountAmount + (isFreeDeliveryEligible ? 25 : 0))).toFixed(0)} on this order!
                 </div>
               )}
 

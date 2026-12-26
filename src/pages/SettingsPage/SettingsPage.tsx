@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -15,7 +15,13 @@ export default function SettingsPage() {
   const [changingPw, setChangingPw] = useState(false);
   const [showPw, setShowPw] = useState(false);
 
-  if (!isLoading && !isAuthenticated) { navigate('/login'); return null; }
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      navigate('/login');
+    }
+  }, [isLoading, isAuthenticated, navigate]);
+
+  if (!isLoading && !isAuthenticated) return null;
 
   const handleChangePw = async () => {
     if (!currentPw || !newPw || !confirmPw) { showToast('Please fill in all fields', 'error'); return; }
